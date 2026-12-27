@@ -1,0 +1,2 @@
+# Satzhilfe
+Satzhilfe Gjevat
