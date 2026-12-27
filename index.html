@@ -14,8 +14,22 @@ header button{background:none;border:0;color:#fff;font-size:1.5em;padding:0 6px}
 .big{background:var(--a);color:#fff;border:0;font-weight:600;padding:13px}
 .card{background:var(--f);border:1px solid var(--l);border-radius:10px;padding:12px;margin:10px 0}.card p{margin:0 0 8px;white-space:pre-wrap}
 label{display:block;margin-top:8px}button:disabled{opacity:.5}
+body{background:linear-gradient(150deg,#bfe0ff,#c8f3ee 55%,#e4d9ff) fixed;min-height:100vh}
+header{background:rgba(20,80,107,.75);backdrop-filter:blur(10px)}
+.card,button,select{background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(20,60,90,.14);backdrop-filter:blur(10px)}
+textarea,input{background:rgba(255,255,255,.88)}
+button,select{border-radius:999px}textarea,input,.card{border-radius:18px}
+button{transition:transform .1s}button:active{transform:scale(.92)}
+.big{background:linear-gradient(135deg,#1d6f95,#0f4a68);color:#fff}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:8px 0}
+.tools button{width:48px;height:48px;padding:0;font-size:1.3em}
+.card>p{margin:0 0 8px}option{background:#fff;color:#14222b}
+#msg{position:sticky;bottom:8px;text-align:center}
+@media(prefers-color-scheme:dark){body{background:linear-gradient(150deg,#0b2233,#0f2f33 55%,#211c3a) fixed}
+.card,button,select{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2)}
+textarea,input{background:rgba(10,20,28,.85)}.big{background:linear-gradient(135deg,#2b86ac,#17607f)}option{background:#182830;color:#e8f0f3}}
 </style></head><body>
-<header><button id="menu" aria-label="Menü">☰</button><h1>Satzhilfe</h1><small>V007</small></header>
+<header><button id="menu" aria-label="Menü">☰</button><h1>Satzhilfe</h1><small>V008</small></header>
 <nav id="nav" hidden>
 <div class="card"><b>Einstellungen</b>
 <label>Gemini-API-Schlüssel<input id="key" type="password" autocomplete="off"></label>
@@ -32,8 +46,7 @@ label{display:block;margin-top:8px}button:disabled{opacity:.5}
 <select id="dia" aria-label="Sprache"><option value="">Hochdeutsch</option><option value="k">leicht Kärntnerisch</option></select></div>
 <textarea id="text" rows="7" maxlength="5000" placeholder="Mein Text"></textarea>
 <small id="count">0 / 5000 Zeichen</small>
-<div class="row"><button id="mic">🎤 Sprechen</button><button id="paste">📋 Einfügen</button></div>
-<div class="row"><button id="undo">↩️ Rückgängig</button><button id="del">🗑️ Löschen</button></div>
+<div class="tools"><button id="mic" title="Sprechen" aria-label="Sprechen">🎤</button><button id="paste" title="Einfügen" aria-label="Einfügen">📋</button><button id="undo" title="Rückgängig" aria-label="Rückgängig">↩️</button><button id="del" title="Löschen" aria-label="Löschen">🗑️</button></div>
 <details><summary>Zusatzinfo für die KI (freiwillig)</summary><textarea id="info" rows="2" placeholder="Worum geht es? Ohne Namen und Gesundheitsdaten."></textarea></details>
 <div class="row"><button class="big" id="fix">✏️ Korrigieren</button><button class="big" id="rew">✨ Umschreiben</button></div>
 <p id="msg" role="status"></p><div id="out"></div>

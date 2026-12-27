@@ -87,11 +87,12 @@ async function run(mode){
   $('fix').disabled=$('rew').disabled=false;
 }
 
-function btn(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b}
+const ICONS={'Kopieren':'📄','Teilen':'📤','Übernehmen':'⬆️','Was wurde geändert?':'❓','Als Kärntner Satz merken':'💾'};
+function btn(label,fn){const b=document.createElement('button');b.textContent=ICONS[label]||label;b.title=label;b.setAttribute('aria-label',label);b.onclick=fn;return b}
 const copy=v=>navigator.clipboard.writeText(v).then(()=>msg('Kopiert.'),()=>msg('Kopieren nicht möglich.'));
 function card(v,orig){
   const c=document.createElement('div'),p=document.createElement('p'),r=document.createElement('div'),e=document.createElement('p');
-  c.className='card';r.className='row';p.textContent=v;
+  c.className='card';r.className='tools';p.textContent=v;
   r.append(btn('Kopieren',()=>copy(v)),btn('Teilen',()=>navigator.share?navigator.share({text:v}).catch(()=>{}):copy(v)),btn('Übernehmen',()=>setText(v)));
   const why=btn('Was wurde geändert?',async()=>{
     why.disabled=true;e.textContent='…';
@@ -99,7 +100,7 @@ function card(v,orig){
     catch(x){e.textContent='Fehler: '+x.message;why.disabled=false}
   });
   const keep=btn('Als Kärntner Satz merken',()=>{$('ex').value=($('ex').value+'\n'+v.replace(/\n+/g,' ')).trim();put('ex',$('ex').value);msg('Gemerkt.')});
-  c.append(p,r,why,...($('dia').value?[keep]:[]),e);$('out').append(c);
+  r.append(why,...($('dia').value?[keep]:[]));c.append(p,r,e);$('out').append(c);
 }
 function history_(){$('hist').replaceChildren(...get('hist',[]).map(v=>{const p=document.createElement('p');p.textContent=v;p.onclick=()=>{setText(v);$('nav').hidden=true};return p}))}
 
@@ -115,10 +116,11 @@ $('mic').onclick=()=>{
   if(!S)return msg('Sprechen geht in diesem Browser nicht.');
   const s=new S();s.lang='de-DE';
   s.onresult=e=>setText(($('text').value+' '+e.results[0][0].transcript).trim());
-  s.onerror=()=>msg('Mikrofon nicht verfügbar.');s.onend=()=>$('mic').textContent='🎤 Sprechen';
-  $('mic').textContent='🎙️ Ich höre …';s.start();
+  s.onerror=()=>msg('Mikrofon nicht verfügbar.');s.onend=()=>$('mic').textContent='🎤';
+  $('mic').textContent='🔴';s.start();
 };
 const shared=new URLSearchParams(location.search).get('text');
 if(shared){$('text').value=shared.slice(0,5000);window.history.replaceState(null,'',location.pathname)}
 count();history_();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+document.addEventListener('contextmenu',e=>{const b=e.target.closest('button[title]');if(b){e.preventDefault();msg(b.title)}});
