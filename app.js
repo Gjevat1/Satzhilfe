@@ -13,12 +13,19 @@ for(const [id,d] of [['key',''],['model','gemini-flash-latest'],['size','17px'],
 document.documentElement.style.setProperty('--s',$('size').value);
 
 async function ask(prompt){
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent($('model').value.trim())}:generateContent`,{
-    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':$('key').value.trim()},
-    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
-  const d=await r.json();
-  if(!r.ok)throw Error(d.error?.message||r.status);
-  return JSON.parse(d.candidates[0].content.parts[0].text);
+  const main=$('model').value.trim();
+  let err;
+  for(const [i,m] of [main,main,'gemini-flash-lite-latest'].entries()){
+    if(i){msg('KI ist überlastet, neuer Versuch …');await new Promise(r=>setTimeout(r,i*2000))}
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{
+      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':$('key').value.trim()},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+    const d=await r.json();
+    if(r.ok)return JSON.parse(d.candidates[0].content.parts[0].text);
+    err=Error(d.error?.message||r.status);
+    if(![429,500,503].includes(r.status))break;
+  }
+  throw err;
 }
 
 async function run(mode){
