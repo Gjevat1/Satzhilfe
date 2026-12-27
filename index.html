@@ -15,18 +15,21 @@ header button{background:none;border:0;color:#fff;font-size:1.5em;padding:0 6px}
 .card{background:var(--f);border:1px solid var(--l);border-radius:10px;padding:12px;margin:10px 0}.card p{margin:0 0 8px;white-space:pre-wrap}
 label{display:block;margin-top:8px}button:disabled{opacity:.5}
 </style></head><body>
-<header><button id="menu" aria-label="Menü">☰</button><h1>Satzhilfe</h1><small>V006</small></header>
+<header><button id="menu" aria-label="Menü">☰</button><h1>Satzhilfe</h1><small>V007</small></header>
 <nav id="nav" hidden>
 <div class="card"><b>Einstellungen</b>
 <label>Gemini-API-Schlüssel<input id="key" type="password" autocomplete="off"></label>
 <label>KI-Modell<input id="model"></label>
 <label>Schriftgröße<select id="size"><option value="15px">Klein</option><option value="17px">Normal</option><option value="20px">Groß</option></select></label></div>
+<div class="card"><label>Meine Kärntner Sätze (einer pro Zeile)<textarea id="ex" rows="6"></textarea></label></div>
 <div class="card"><b>Verlauf</b><div id="hist"></div><button id="clearHist">Verlauf löschen</button></div>
 </nav>
 <main>
 <div class="row"><select id="occ" aria-label="Anlass"><option>Arbeit</option><option>Facebook</option><option>TikTok</option><option>Privat</option></select>
 <select id="style" aria-label="Stil"><option>freundlich</option><option>höflich</option><option>einfach</option><option selected>professionell</option><option>präzise</option><option>ausführlich</option></select>
 <select id="num" aria-label="Varianten"><option value="3">3 Varianten</option><option value="1">1 Variante</option></select></div>
+<div class="row"><select id="adr" aria-label="Anrede"><option value="">Anrede wie im Text</option><option>du</option><option>Sie</option></select>
+<select id="dia" aria-label="Sprache"><option value="">Hochdeutsch</option><option value="k">leicht Kärntnerisch</option></select></div>
 <textarea id="text" rows="7" maxlength="5000" placeholder="Mein Text"></textarea>
 <small id="count">0 / 5000 Zeichen</small>
 <div class="row"><button id="mic">🎤 Sprechen</button><button id="paste">📋 Einfügen</button></div>

@@ -6,7 +6,7 @@ const msg=t=>$('msg').textContent=t;
 const count=()=>$('count').textContent=`${$('text').value.length} / 5000 Zeichen`;
 function setText(v){undo.push($('text').value);$('text').value=v.slice(0,5000);count()}
 
-for(const [id,d] of [['key',''],['model','gemini-flash-lite-latest'],['size','17px'],['occ','Arbeit'],['style','professionell'],['num','3']]){
+for(const [id,d] of [['key',''],['model','gemini-flash-lite-latest'],['size','17px'],['occ','Arbeit'],['style','professionell'],['num','3'],['adr',''],['dia',''],['ex','']]){
   $(id).value=get(id,d);
   $(id).onchange=()=>{put(id,$(id).value.trim());document.documentElement.style.setProperty('--s',$('size').value)};
 }
@@ -50,6 +50,19 @@ const STYLES={
   'ausführlich':'deutlich ausführlicher, etwa anderthalb mal so lang, mit ganzen Sätzen und Übergängen, aber ohne neue Tatsachen. Beispiel: "Komme später." wird "Ich wollte dir kurz Bescheid geben, dass ich heute etwas später komme."'
 };
 
+function extra(){
+  let x='';
+  const a=$('adr').value;
+  if(a==='du')x+='Anrede: Sprich die angeschriebene Person konsequent mit "du" an.\n';
+  if(a==='Sie')x+='Anrede: Sprich die angeschriebene Person konsequent mit "Sie" an, auch wenn der Text "du" verwendet.\n';
+  if($('dia').value){
+    x+='Sprache: leicht Kärntnerisch gefärbtes Deutsch, gut lesbar, nicht übertrieben. Das gilt auch beim Korrigieren.\n';
+    const ex=$('ex').value.trim().slice(-2000);
+    if(ex)x+='So schreibe ich selbst (nur als Stilvorbild, Inhalt nicht übernehmen):\n'+ex+'\n';
+  }
+  return x;
+}
+
 async function run(mode){
   const text=$('text').value.trim();
   if(!text)return msg('Bitte zuerst einen Text eingeben.');
@@ -62,7 +75,7 @@ async function run(mode){
   const tone={Arbeit:'sachlich, für berufliche Nachrichten',Facebook:'natürlich, für einen Facebook-Beitrag',TikTok:'kurz und locker, für TikTok',Privat:'persönliche Nachricht'}[occ];
   $('fix').disabled=$('rew').disabled=true;msg('Einen Moment …');$('out').replaceChildren();
   try{
-    const prompt=`${task}\nAnlass: ${tone}. Behalte Sinn und Sprache bei, erfinde nichts dazu.\n${info?'Hintergrund (nicht in den Text übernehmen): '+info+'\n':''}WICHTIG: Teile den Text niemals auf. Jede Variante ist die KOMPLETTE Nachricht von der Begrüßung bis zum Schluss und enthält jeden Gedanken des Originals. Jede Variante kann allein verschickt werden.\nAntworte nur als JSON-Array mit genau ${n} Zeichenketten, also ${n} Mal die ganze Nachricht in anderer Formulierung.\nText:\n"""${text}"""`;
+    const prompt=`${task}\nAnlass: ${tone}. Behalte Sinn und Sprache bei, erfinde nichts dazu.\n${info?'Hintergrund (nicht in den Text übernehmen): '+info+'\n':''}${extra()}WICHTIG: Teile den Text niemals auf. Jede Variante ist die KOMPLETTE Nachricht von der Begrüßung bis zum Schluss und enthält jeden Gedanken des Originals. Jede Variante kann allein verschickt werden.\nAntworte nur als JSON-Array mit genau ${n} Zeichenketten, also ${n} Mal die ganze Nachricht in anderer Formulierung.\nText:\n"""${text}"""`;
     const min=text.length*(mode==='rew'&&['präzise','einfach'].includes($('style').value)?.4:.6);
     const whole=l=>Array.isArray(l)&&l.every(v=>typeof v==='string'&&v.length>=min);
     let list=await ask(prompt);
@@ -85,7 +98,8 @@ function card(v,orig){
     try{e.textContent=(await ask(`Erkläre kurz und einfach auf Deutsch die Änderungen. Antworte als JSON {"e":"..."}.\nVorher: """${orig}"""\nNachher: """${v}"""`)).e}
     catch(x){e.textContent='Fehler: '+x.message;why.disabled=false}
   });
-  c.append(p,r,why,e);$('out').append(c);
+  const keep=btn('Als Kärntner Satz merken',()=>{$('ex').value=($('ex').value+'\n'+v.replace(/\n+/g,' ')).trim();put('ex',$('ex').value);msg('Gemerkt.')});
+  c.append(p,r,why,...($('dia').value?[keep]:[]),e);$('out').append(c);
 }
 function history_(){$('hist').replaceChildren(...get('hist',[]).map(v=>{const p=document.createElement('p');p.textContent=v;p.onclick=()=>{setText(v);$('nav').hidden=true};return p}))}
 
