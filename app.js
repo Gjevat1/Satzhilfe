@@ -41,6 +41,15 @@ async function ask(prompt){
   throw Error(text);
 }
 
+const STYLES={
+  'freundlich':'deutlich freundlicher, warm und herzlich, wie an einen Menschen, den ich mag. Beispiel: "Komm morgen um 3." wird "Hast du Lust, morgen um 3 vorbeizukommen? Ich würde mich freuen!"',
+  'höflich':'deutlich höflicher und rücksichtsvoll, mit Bitten im Konjunktiv, die Anrede du oder Sie bleibt. Beispiel: "Schick mir die Liste." wird "Könntest du mir bitte die Liste schicken? Vielen Dank!"',
+  'professionell':'professionell, sachlich und gewandt, ohne Umgangssprache. Beispiel: "Schaff ich heute nicht." wird "Leider werde ich das heute nicht schaffen."',
+  'einfach':'in ganz einfachem Deutsch mit kurzen Sätzen und Alltagswörtern. Beispiel: "Aufgrund der Verspätung verschiebt sich der Termin." wird "Ich komme später. Der Termin ist dann auch später."',
+  'präzise':'so kurz und klar wie möglich, ohne Füllwörter und Wiederholungen, deutlich kürzer als das Original. Beispiel: "Ich wollte mal fragen, ob du vielleicht morgen Zeit hast." wird "Hast du morgen Zeit?"',
+  'ausführlich':'deutlich ausführlicher, etwa anderthalb mal so lang, mit ganzen Sätzen und Übergängen, aber ohne neue Tatsachen. Beispiel: "Komme später." wird "Ich wollte dir kurz Bescheid geben, dass ich heute etwas später komme."'
+};
+
 async function run(mode){
   const text=$('text').value.trim();
   if(!text)return msg('Bitte zuerst einen Text eingeben.');
@@ -49,11 +58,16 @@ async function run(mode){
   const n=+$('num').value,occ=$('occ').value,info=$('info').value.trim();
   const task=mode==='fix'
     ?'Korrigiere Rechtschreibung, Grammatik und Zeichensetzung. Die erste Variante ändert nur Fehler; weitere Varianten dürfen leicht anders formulieren.'
-    :`Schreibe den Text ${$('style').value} um und korrigiere alle Fehler.`;
+    :`Schreibe mir diese Nachricht ${STYLES[$('style').value]} Formuliere die Sätze hörbar neu und verbinde sie flüssig; nur Fehler zu verbessern reicht nicht.`;
   const tone={Arbeit:'sachlich, für berufliche Nachrichten',Facebook:'natürlich, für einen Facebook-Beitrag',TikTok:'kurz und locker, für TikTok',Privat:'persönliche Nachricht'}[occ];
   $('fix').disabled=$('rew').disabled=true;msg('Einen Moment …');$('out').replaceChildren();
   try{
-    const list=await ask(`${task}\nAnlass: ${tone}. Behalte Sinn und Sprache bei, erfinde nichts dazu.\n${info?'Hintergrund (nicht in den Text übernehmen): '+info+'\n':''}Antworte nur als JSON-Array mit genau ${n} Zeichenketten.\nText:\n"""${text}"""`);
+    const prompt=`${task}\nAnlass: ${tone}. Behalte Sinn und Sprache bei, erfinde nichts dazu.\n${info?'Hintergrund (nicht in den Text übernehmen): '+info+'\n':''}WICHTIG: Teile den Text niemals auf. Jede Variante ist die KOMPLETTE Nachricht von der Begrüßung bis zum Schluss und enthält jeden Gedanken des Originals. Jede Variante kann allein verschickt werden.\nAntworte nur als JSON-Array mit genau ${n} Zeichenketten, also ${n} Mal die ganze Nachricht in anderer Formulierung.\nText:\n"""${text}"""`;
+    const min=text.length*(mode==='rew'&&['präzise','einfach'].includes($('style').value)?.4:.6);
+    const whole=l=>Array.isArray(l)&&l.every(v=>typeof v==='string'&&v.length>=min);
+    let list=await ask(prompt);
+    if(!whole(list)){msg('Antwort war unvollständig, neuer Versuch …');list=await ask(prompt)}
+    if(!whole(list))throw Error('Die KI hat den Text zerteilt. Bitte noch einmal tippen.');
     list.forEach(v=>card(v,text));
     put('hist',[list[0],...get('hist',[])].slice(0,20));history_();msg('');
   }catch(e){msg(e.message)}
