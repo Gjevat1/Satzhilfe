@@ -6,26 +6,39 @@ const msg=t=>$('msg').textContent=t;
 const count=()=>$('count').textContent=`${$('text').value.length} / 5000 Zeichen`;
 function setText(v){undo.push($('text').value);$('text').value=v.slice(0,5000);count()}
 
-for(const [id,d] of [['key',''],['model','gemini-flash-latest'],['size','17px'],['occ','Arbeit'],['style','professionell'],['num','3']]){
+for(const [id,d] of [['key',''],['model','gemini-flash-lite-latest'],['size','17px'],['occ','Arbeit'],['style','professionell'],['num','3']]){
   $(id).value=get(id,d);
   $(id).onchange=()=>{put(id,$(id).value.trim());document.documentElement.style.setProperty('--s',$('size').value)};
 }
 document.documentElement.style.setProperty('--s',$('size').value);
 
+const LITE='gemini-flash-lite-latest',FLASH='gemini-flash-latest';
 async function ask(prompt){
-  const main=$('model').value.trim();
-  let err;
-  for(const [i,m] of [main,main,'gemini-flash-lite-latest'].entries()){
-    if(i){msg('KI ist überlastet, neuer Versuch …');await new Promise(r=>setTimeout(r,i*2000))}
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{
-      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':$('key').value.trim()},
-      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
-    const d=await r.json();
-    if(r.ok)return JSON.parse(d.candidates[0].content.parts[0].text);
-    err=Error(d.error?.message||r.status);
-    if(![429,500,503].includes(r.status))break;
+  const main=$('model').value.trim()||LITE,other=main===LITE?FLASH:LITE;
+  let text='Keine Verbindung. Bitte Internet prüfen.';
+  for(const [i,m] of [main,other,main].entries()){
+    if(i){msg('Neuer Versuch mit Ersatzmodell …');if(i===2)await new Promise(r=>setTimeout(r,1500))}
+    const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),20000);
+    try{
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{
+        method:'POST',signal:stop.signal,headers:{'Content-Type':'application/json','x-goog-api-key':$('key').value.trim()},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+      const d=await r.json();
+      if(r.ok)return JSON.parse(d.candidates[0].content.parts[0].text);
+      const why=d.error?.message||'';
+      if(r.status===401||r.status===403||/api.?key/i.test(why))throw {stop:'Der API-Schlüssel funktioniert nicht. Bitte im Menü prüfen.'};
+      text=r.status===429?'Das Limit deines Schlüssels ist erreicht. Bitte später noch einmal.'
+        :r.status>=500?'Die KI ist gerade überlastet. Bitte gleich noch einmal.'
+        :r.status===404?'Das KI-Modell wurde nicht gefunden. Bitte im Menü prüfen.'
+        :'Fehler von Google: '+(why||r.status);
+    }catch(e){
+      if(e.stop)throw Error(e.stop);
+      text=e.name==='AbortError'?'Die KI antwortet zu langsam. Bitte noch einmal.'
+        :e instanceof TypeError&&!navigator.onLine?'Keine Internetverbindung.'
+        :'Keine brauchbare Antwort erhalten. Bitte noch einmal.';
+    }finally{clearTimeout(timer)}
   }
-  throw err;
+  throw Error(text);
 }
 
 async function run(mode){
@@ -43,7 +56,7 @@ async function run(mode){
     const list=await ask(`${task}\nAnlass: ${tone}. Behalte Sinn und Sprache bei, erfinde nichts dazu.\n${info?'Hintergrund (nicht in den Text übernehmen): '+info+'\n':''}Antworte nur als JSON-Array mit genau ${n} Zeichenketten.\nText:\n"""${text}"""`);
     list.forEach(v=>card(v,text));
     put('hist',[list[0],...get('hist',[])].slice(0,20));history_();msg('');
-  }catch(e){msg('Das hat nicht geklappt: '+e.message)}
+  }catch(e){msg(e.message)}
   $('fix').disabled=$('rew').disabled=false;
 }
 
