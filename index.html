@@ -1,0 +1,38 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Satzhilfe</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#14506b">
+<style>
+:root{--bg:#eef3f5;--f:#fff;--t:#14222b;--a:#14506b;--l:#b8c8d0;--s:17px}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a20;--f:#182830;--t:#e8f0f3;--a:#3d8fb3;--l:#35505d;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:var(--s)/1.5 system-ui,sans-serif}
+header{background:var(--a);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 14px}header h1{font-size:1.2em;margin:0}header small{margin-left:auto}
+main,nav{max-width:640px;margin:auto;padding:14px}
+button,select,textarea,input{font:inherit;color:var(--t);background:var(--f);border:1px solid var(--l);border-radius:8px;padding:9px}
+textarea,input,select{width:100%}
+header button{background:none;border:0;color:#fff;font-size:1.5em;padding:0 6px}
+.row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1}
+.big{background:var(--a);color:#fff;border:0;font-weight:600;padding:13px}
+.card{background:var(--f);border:1px solid var(--l);border-radius:10px;padding:12px;margin:10px 0}.card p{margin:0 0 8px;white-space:pre-wrap}
+label{display:block;margin-top:8px}button:disabled{opacity:.5}
+</style></head><body>
+<header><button id="menu" aria-label="Menü">☰</button><h1>Satzhilfe</h1><small>V001</small></header>
+<nav id="nav" hidden>
+<div class="card"><b>Einstellungen</b>
+<label>Gemini-API-Schlüssel<input id="key" type="password" autocomplete="off"></label>
+<label>KI-Modell<input id="model"></label>
+<label>Schriftgröße<select id="size"><option value="15px">Klein</option><option value="17px">Normal</option><option value="20px">Groß</option></select></label></div>
+<div class="card"><b>Verlauf</b><div id="hist"></div><button id="clearHist">Verlauf löschen</button></div>
+</nav>
+<main>
+<div class="row"><select id="occ" aria-label="Anlass"><option>Arbeit</option><option>Facebook</option><option>TikTok</option><option>Privat</option></select>
+<select id="style" aria-label="Stil"><option>freundlich</option><option>höflich</option><option>einfach</option><option selected>professionell</option></select>
+<select id="num" aria-label="Varianten"><option value="3">3 Varianten</option><option value="1">1 Variante</option></select></div>
+<textarea id="text" rows="7" maxlength="5000" placeholder="Mein Text"></textarea>
+<small id="count">0 / 5000 Zeichen</small>
+<div class="row"><button id="mic">🎤 Sprechen</button><button id="paste">📋 Einfügen</button></div>
+<div class="row"><button id="undo">↩️ Rückgängig</button><button id="del">🗑️ Löschen</button></div>
+<details><summary>Zusatzinfo für die KI (freiwillig)</summary><textarea id="info" rows="2" placeholder="Worum geht es? Ohne Namen und Gesundheitsdaten."></textarea></details>
+<div class="row"><button class="big" id="fix">✏️ Korrigieren</button><button class="big" id="rew">✨ Umschreiben</button></div>
+<p id="msg" role="status"></p><div id="out"></div>
+</main>
+<script src="app.js"></script></body></html>
