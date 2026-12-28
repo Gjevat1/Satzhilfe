@@ -19,7 +19,10 @@ header{background:rgba(20,80,107,.75);backdrop-filter:blur(10px)}
 .card,button,select{background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(20,60,90,.14);backdrop-filter:blur(10px)}
 textarea,input{background:rgba(255,255,255,.88)}
 button,select{border-radius:999px}textarea,input,.card{border-radius:18px}
-button{transition:transform .1s}button:active{transform:scale(.92)}
+button{transition:transform 160ms cubic-bezier(.23,1,.32,1)}button:active{transform:scale(.97)}
+#out .card,#nav{transition:opacity 200ms cubic-bezier(.23,1,.32,1),transform 200ms cubic-bezier(.23,1,.32,1)}
+@starting-style{#out .card{opacity:0;transform:translateY(8px)}#nav{opacity:0;transform:translateY(-4px)}}
+#msg.busy{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
 .big{background:linear-gradient(135deg,#1d6f95,#0f4a68);color:#fff}
 .tools{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:8px 0}
 .tools button{width:48px;height:48px;padding:0;font-size:1.3em}
@@ -28,8 +31,10 @@ button{transition:transform .1s}button:active{transform:scale(.92)}
 @media(prefers-color-scheme:dark){body{background:linear-gradient(150deg,#0b2233,#0f2f33 55%,#211c3a) fixed}
 .card,button,select{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2)}
 textarea,input{background:rgba(10,20,28,.85)}.big{background:linear-gradient(135deg,#2b86ac,#17607f)}option{background:#182830;color:#e8f0f3}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}#out .card,#nav{transition:opacity 200ms ease}#msg.busy{animation:none}
+@starting-style{#out .card,#nav{transform:none}}}
 </style></head><body>
-<header><button id="menu" aria-label="Menü">☰</button><h1>Satzhilfe</h1><small>V009</small></header>
+<header><button id="menu" aria-label="Menü">☰</button><h1>Satzhilfe</h1><small>V010</small></header>
 <nav id="nav" hidden>
 <div class="card"><b>Einstellungen</b>
 <label>Gemini-API-Schlüssel<input id="key" type="password" autocomplete="off"></label>

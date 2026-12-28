@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let undo=[],last='fix';
-const msg=t=>$('msg').textContent=t;
+const msg=t=>{$('msg').textContent=t;$('msg').classList.toggle('busy',t.endsWith('…'))};
 const count=()=>$('count').textContent=`${$('text').value.length} / 5000 Zeichen`;
 function setText(v){undo.push($('text').value);$('text').value=v.slice(0,5000);count()}
 
@@ -93,7 +93,7 @@ function btn(label,fn){const b=document.createElement('button');b.textContent=IC
 const copy=v=>navigator.clipboard.writeText(v).then(()=>msg('Kopiert.'),()=>msg('Kopieren nicht möglich.'));
 function card(v,orig){
   const c=document.createElement('div'),p=document.createElement('p'),r=document.createElement('div'),e=document.createElement('p');
-  c.className='card';r.className='tools';p.textContent=v;
+  c.className='card';c.style.transitionDelay=$('out').children.length*50+'ms';r.className='tools';p.textContent=v;
   r.append(btn('Kopieren',()=>copy(v)),btn('Teilen',()=>navigator.share?navigator.share({text:v}).catch(()=>{}):copy(v)),btn('Übernehmen',()=>setText(v)));
   const why=btn('Was wurde geändert?',async()=>{
     why.disabled=true;e.textContent='…';
