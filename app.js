@@ -40,7 +40,7 @@ async function ask(prompt){
     try{
       const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{
         method:'POST',signal:stop.signal,headers:{'Content-Type':'application/json','x-goog-api-key':apiKey()},
-        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+        body:JSON.stringify({contents:[{parts:Array.isArray(prompt)?prompt:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
       const d=await r.json();
       if(r.ok)return JSON.parse(d.candidates[0].content.parts[0].text);
       const why=d.error?.message||'';
@@ -190,31 +190,45 @@ $('ans').onclick=()=>run('ans');$('trans').onclick=()=>run('trans');$('fix').onc
 $('del').onclick=()=>{setText('');$('out').replaceChildren();msg('')};
 $('undo').onclick=()=>{if(undo.length){$('text').value=undo.pop();count()}};
 $('paste').onclick=async()=>{try{setText($('text').value+await navigator.clipboard.readText())}catch{msg('Bitte lange ins Textfeld drücken und Einfügen wählen.')}};
+// Aufnehmen, als WAV an die KI schicken, Text zurückbekommen
 let rec=null,recTimer;
-function micOff(){
-  clearTimeout(recTimer);$('mic').textContent='🎤';
-  const r=rec;rec=null;
-  if(r){r.onresult=r.onerror=r.onend=null;try{r.abort()}catch{}}
+async function toWav(blob){
+  const ac=new AudioContext(),audio=await ac.decodeAudioData(await blob.arrayBuffer());ac.close();
+  const off=new OfflineAudioContext(1,Math.ceil(audio.duration*16000),16000),src=off.createBufferSource();
+  src.buffer=audio;src.connect(off.destination);src.start();
+  const pcm=(await off.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+pcm.length*2));
+  const str=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  str(0,'RIFF');v.setUint32(4,36+pcm.length*2,true);str(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,pcm.length*2,true);
+  pcm.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));
+  const u=new Uint8Array(v.buffer);let bin='';
+  for(let i=0;i<u.length;i+=32768)bin+=String.fromCharCode(...u.subarray(i,i+32768));
+  return btoa(bin);
 }
-$('mic').onclick=()=>{
-  if(rec){micOff();return msg('')}
-  const S=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!S)return msg('Sprechen geht in diesem Browser nicht.');
-  const r=rec=new S(),before=$('text').value;
-  let saved=false;
-  r.lang={de:'de-DE',hr:'hr-HR',sr:'sr-RS',sl:'sl-SI',sq:'sq-AL',en:'en-GB',fr:'fr-FR',it:'it-IT',tr:'tr-TR'}[ui];
-  r.interimResults=true;
-  // nach 10 Sekunden ohne Ton automatisch ausschalten
-  const wait=()=>{clearTimeout(recTimer);recTimer=setTimeout(()=>{micOff();msg('Nichts gehört. Bitte Mikrofon-Erlaubnis und Internet prüfen.')},10000)};
-  r.onresult=e=>{
-    wait();
-    const said=Array.from(e.results,x=>x[0].transcript).join('');
-    if(!saved){undo.push(before);saved=true}
-    $('text').value=(before+' '+said).trim().slice(0,5000);count();
+let starting=false;
+$('mic').onclick=async()=>{
+  if(rec)return rec.stop();
+  if(starting)return;
+  if(!apiKey())return needKey();
+  if(!navigator.mediaDevices||!window.MediaRecorder)return msg('Sprechen geht in diesem Browser nicht.');
+  starting=true;
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){starting=false;return msg(e.name==='NotAllowedError'?'Mikrofon ist blockiert. Bitte in den Browser-Einstellungen erlauben.':'Mikrofon nicht verfügbar.')}
+  const r=new MediaRecorder(stream),chunks=[];
+  r.ondataavailable=e=>chunks.push(e.data);
+  r.onstop=async()=>{
+    clearTimeout(recTimer);stream.getTracks().forEach(t=>t.stop());rec=null;$('mic').textContent='🎤';
+    $('mic').disabled=true;msg('Einen Moment …');
+    try{
+      const data=await toWav(new Blob(chunks,{type:r.mimeType}));
+      const out=await ask([{text:'Schreibe genau auf, was gesprochen wird, in der gesprochenen Sprache, mit Satzzeichen. Kärntner Dialekt als verständliches Deutsch. Ohne Sprache: leerer Text. Antworte als JSON {"t":"..."}.'},{inline_data:{mime_type:'audio/wav',data}}]);
+      if(out.t){setText(($('text').value+' '+out.t).trim());msg('')}else msg('Nichts gehört. Bitte Mikrofon-Erlaubnis und Internet prüfen.');
+    }catch(e){msg(e.message)}
+    $('mic').disabled=false;
   };
-  r.onerror=e=>{micOff();msg(e.error==='not-allowed'||e.error==='service-not-allowed'?'Mikrofon ist blockiert. Bitte in den Browser-Einstellungen erlauben.':e.error==='network'?'Keine Internetverbindung.':e.error==='no-speech'?'Nichts gehört. Bitte Mikrofon-Erlaubnis und Internet prüfen.':'Mikrofon nicht verfügbar.')};
-  r.onend=()=>{micOff();msg('')};
-  try{r.start();$('mic').textContent='🔴';msg('Ich höre zu …');wait()}catch{micOff();msg('Mikrofon nicht verfügbar.')}
+  r.start();rec=r;starting=false;$('mic').textContent='🔴';msg('Ich höre zu …');
+  recTimer=setTimeout(()=>rec&&rec.stop(),60000);
 };
 const shared=new URLSearchParams(location.search).get('text');
 if(shared){$('text').value=shared.slice(0,5000);window.history.replaceState(null,'',location.pathname)}
