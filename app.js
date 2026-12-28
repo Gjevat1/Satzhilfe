@@ -4,7 +4,7 @@ const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let undo=[],last='fix';
 const ui=get('ui','de'),DICT=get('ui_'+ui,{}),T=s=>(ui!=='de'&&DICT[s])||s;
 const NAMES={de:'Deutsch',hr:'Kroatisch',sr:'Serbisch (lateinisch)',sl:'Slowenisch',sq:'Albanisch',en:'Englisch',fr:'Französisch',it:'Italienisch',tr:'Türkisch'};
-const MSGS=['Zeichen','Einen Moment …','Bitte zuerst einen Text eingeben.','Bitte oben im Menü den API-Schlüssel eintragen.','Bitte im Menü mit deinem Passwort entsperren.','Kopiert.','Kopieren nicht möglich.','Kopieren','Teilen','Übernehmen','Was wurde geändert?','Gemerkt.','Keine Internetverbindung.','Keine Verbindung. Bitte Internet prüfen.','Der API-Schlüssel funktioniert nicht. Bitte im Menü prüfen.','Das Limit deines Schlüssels ist erreicht. Bitte später noch einmal.','Die KI ist gerade überlastet. Bitte gleich noch einmal.','Mikrofon nicht verfügbar.','Falsches Passwort.','Passwort mit mindestens 6 Zeichen eingeben.','Geschützt.','Entsperrt.','Schutz entfernt.'];
+const MSGS=['Zeichen','Einen Moment …','Bitte zuerst einen Text eingeben.','Bitte oben im Menü den API-Schlüssel eintragen.','Bitte im Menü mit deinem Passwort entsperren.','Kopiert.','Kopieren nicht möglich.','Kopieren','Teilen','Übernehmen','Was wurde geändert?','Gemerkt.','Keine Internetverbindung.','Keine Verbindung. Bitte Internet prüfen.','Der API-Schlüssel funktioniert nicht. Bitte im Menü prüfen.','Das Limit deines Schlüssels ist erreicht. Bitte später noch einmal.','Die KI ist gerade überlastet. Bitte gleich noch einmal.','Mikrofon nicht verfügbar.','Falsches Passwort.','Passwort mit mindestens 6 Zeichen eingeben.','Geschützt.','Entsperrt.','Schutz entfernt.','Ich höre zu …','Sprechen geht in diesem Browser nicht.','Nichts gehört. Bitte Mikrofon-Erlaubnis und Internet prüfen.','Mikrofon ist blockiert. Bitte in den Browser-Einstellungen erlauben.'];
 // Alle festen Texte der Seite (deutsches Original)
 const parts=[];
 const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
@@ -190,13 +190,31 @@ $('ans').onclick=()=>run('ans');$('trans').onclick=()=>run('trans');$('fix').onc
 $('del').onclick=()=>{setText('');$('out').replaceChildren();msg('')};
 $('undo').onclick=()=>{if(undo.length){$('text').value=undo.pop();count()}};
 $('paste').onclick=async()=>{try{setText($('text').value+await navigator.clipboard.readText())}catch{msg('Bitte lange ins Textfeld drücken und Einfügen wählen.')}};
+let rec=null,recTimer;
+function micOff(){
+  clearTimeout(recTimer);$('mic').textContent='🎤';
+  const r=rec;rec=null;
+  if(r){r.onresult=r.onerror=r.onend=null;try{r.abort()}catch{}}
+}
 $('mic').onclick=()=>{
+  if(rec){micOff();return msg('')}
   const S=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!S)return msg('Sprechen geht in diesem Browser nicht.');
-  const s=new S();s.lang={de:'de-DE',hr:'hr-HR',sr:'sr-RS',sl:'sl-SI',sq:'sq-AL',en:'en-GB',fr:'fr-FR',it:'it-IT',tr:'tr-TR'}[ui];
-  s.onresult=e=>setText(($('text').value+' '+e.results[0][0].transcript).trim());
-  s.onerror=()=>msg('Mikrofon nicht verfügbar.');s.onend=()=>$('mic').textContent='🎤';
-  $('mic').textContent='🔴';s.start();
+  const r=rec=new S(),before=$('text').value;
+  let saved=false;
+  r.lang={de:'de-DE',hr:'hr-HR',sr:'sr-RS',sl:'sl-SI',sq:'sq-AL',en:'en-GB',fr:'fr-FR',it:'it-IT',tr:'tr-TR'}[ui];
+  r.interimResults=true;
+  // nach 10 Sekunden ohne Ton automatisch ausschalten
+  const wait=()=>{clearTimeout(recTimer);recTimer=setTimeout(()=>{micOff();msg('Nichts gehört. Bitte Mikrofon-Erlaubnis und Internet prüfen.')},10000)};
+  r.onresult=e=>{
+    wait();
+    const said=Array.from(e.results,x=>x[0].transcript).join('');
+    if(!saved){undo.push(before);saved=true}
+    $('text').value=(before+' '+said).trim().slice(0,5000);count();
+  };
+  r.onerror=e=>{micOff();msg(e.error==='not-allowed'||e.error==='service-not-allowed'?'Mikrofon ist blockiert. Bitte in den Browser-Einstellungen erlauben.':e.error==='network'?'Keine Internetverbindung.':e.error==='no-speech'?'Nichts gehört. Bitte Mikrofon-Erlaubnis und Internet prüfen.':'Mikrofon nicht verfügbar.')};
+  r.onend=()=>{micOff();msg('')};
+  try{r.start();$('mic').textContent='🔴';msg('Ich höre zu …');wait()}catch{micOff();msg('Mikrofon nicht verfügbar.')}
 };
 const shared=new URLSearchParams(location.search).get('text');
 if(shared){$('text').value=shared.slice(0,5000);window.history.replaceState(null,'',location.pathname)}
