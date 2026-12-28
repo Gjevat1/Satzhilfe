@@ -34,7 +34,7 @@ textarea,input{background:rgba(10,20,28,.85)}.big{background:linear-gradient(135
 @media(prefers-reduced-motion:reduce){button:active{transform:none}#out .card,#nav{transition:opacity 200ms ease}#msg.busy{animation:none}
 @starting-style{#out .card,#nav{transform:none}}}
 </style></head><body>
-<header><button id="menu" aria-label="Menü">☰</button><h1>Satzhilfe</h1><small>V010</small></header>
+<header><button id="menu" aria-label="Menü">☰</button><h1>Satzhilfe</h1><small>V011</small></header>
 <nav id="nav" hidden>
 <div class="card"><b>Einstellungen</b>
 <label>Gemini-API-Schlüssel<input id="key" type="password" autocomplete="off"></label>
@@ -54,6 +54,7 @@ textarea,input{background:rgba(10,20,28,.85)}.big{background:linear-gradient(135
 <div class="tools"><button id="mic" title="Sprechen" aria-label="Sprechen">🎤</button><button id="paste" title="Einfügen" aria-label="Einfügen">📋</button><button id="undo" title="Rückgängig" aria-label="Rückgängig">↩️</button><button id="del" title="Löschen" aria-label="Löschen">🗑️</button></div>
 <details><summary>Zusatzinfo für die KI (freiwillig)</summary><textarea id="info" rows="2" placeholder="Worum geht es? Ohne Namen und Gesundheitsdaten."></textarea></details>
 <div class="row"><button class="big" id="fix">✏️ Korrigieren</button><button class="big" id="rew">✨ Umschreiben</button></div>
+<div class="row"><select id="lang" aria-label="Zielsprache"><option>Deutsch</option><option>Englisch</option><option>Italienisch</option><option>Slowenisch</option><option>Albanisch</option><option>Kroatisch</option><option>Serbisch (lateinisch)</option><option>Türkisch</option></select><button class="big" id="trans">🌐 Übersetzen</button></div>
 <details class="card"><summary>💬 Auf Kommentar antworten</summary>
 <textarea id="com" rows="3" maxlength="3000" placeholder="Fremder Kommentar oder Post"></textarea>
 <textarea id="mine" rows="2" placeholder="Meine Meinung in Stichworten (freiwillig)"></textarea>
