@@ -34,12 +34,13 @@ textarea,input{background:rgba(10,20,28,.85)}.big{background:linear-gradient(135
 @media(prefers-reduced-motion:reduce){button:active{transform:none}#out .card,#nav{transition:opacity 200ms ease}#msg.busy{animation:none}
 @starting-style{#out .card,#nav{transform:none}}}
 </style></head><body>
-<header><button id="menu" aria-label="Menü">☰</button><h1>Satzhilfe</h1><small>V014</small></header>
+<header><button id="menu" aria-label="Menü">☰</button><h1>Satzhilfe</h1><small>V016</small></header>
 <nav id="nav" hidden>
 <div class="card"><b>Einstellungen</b>
 <label>Gemini-API-Schlüssel<input id="key" type="password" autocomplete="off"></label>
-<label>Passwort (Schutz für den Schlüssel)<input id="pw" type="password" autocomplete="off"></label>
-<div class="row"><button id="lock">🔒 Sperren / Entsperren</button><button id="unlock">Schutz entfernen</button></div>
+<label>Admin-Passwort<input id="pw" type="password" autocomplete="off"></label>
+<label>Passwort wiederholen<input id="pw2" type="password" autocomplete="off"></label>
+<div class="row"><button id="lock">👁 Schlüssel ein-/ausblenden</button></div>
 <label>App-Sprache<select id="ui"><option value="de">Deutsch</option><option value="hr">Hrvatski</option><option value="sr">Srpski</option><option value="sl">Slovenščina</option><option value="sq">Shqip</option><option value="en">English</option><option value="fr">Français</option><option value="it">Italiano</option><option value="tr">Türkçe</option></select></label>
 <label>KI-Modell<input id="model"></label>
 <label>Schriftgröße<select id="size"><option value="15px">Klein</option><option value="17px">Normal</option><option value="20px">Groß</option></select></label></div>
