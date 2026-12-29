@@ -87,28 +87,24 @@ async function hash(pw,salt){
   const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+pw));
   return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,'0')).join('');
 }
-const keyBox=$('key').closest('label');
-function showKey(on){
-  keyBox.hidden=!on;$('key').type=on&&get('admin')?'text':'password';
-}
-function adminView(){
-  $('pw2').closest('label').hidden=!!get('admin');
-  showKey(!get('admin')||!get('key',''));
-}
-$('lock').onclick=async()=>{
-  const pw=$('pw').value,a=get('admin');
+function closeKey(){$('keybox').hidden=$('pwbox').hidden=true;$('pw').value=$('pw2').value=''}
+$('lock').onclick=()=>{
+  if(!$('keybox').hidden||!$('pwbox').hidden){closeKey();return msg('')}
+  $('pw2box').hidden=!!get('admin');$('pwbox').hidden=false;$('pw').focus();
+};
+$('pwok').onclick=async()=>{
+  const pw=$('pw').value;let a=get('admin');
   if(!a){
     if(pw.length<4)return msg('Passwort mit mindestens 4 Zeichen eingeben.');
     if(pw!==$('pw2').value)return msg('Die beiden Passwörter sind nicht gleich.');
     const salt=String(crypto.getRandomValues(new Uint32Array(2)));
     put('admin',{salt,h:await hash(pw,salt)});
-    $('pw').value=$('pw2').value='';adminView();return msg('Passwort gespeichert.');
-  }
-  if(await hash(pw,a.salt)!==a.h)return msg('Falsches Passwort.');
-  $('pw').value='';showKey(keyBox.hidden);msg('');
+  }else if(await hash(pw,a.salt)!==a.h)return msg('Falsches Passwort.');
+  closeKey();$('keybox').hidden=false;msg('');
 };
+$('pw').onkeydown=$('pw2').onkeydown=e=>{if(e.key==='Enter')$('pwok').click()};
+
 $('key').onchange=()=>{const k=$('key').value.trim();if(k){put('key',k);localStorage.removeItem('enc')}};
-adminView();
 
 // App-Sprache: einmal von der KI übersetzen lassen, dann gespeichert
 $('ui').value=ui;
