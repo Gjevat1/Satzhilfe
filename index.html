@@ -1,475 +1,190 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Satzhilfe V020</title>
-  <meta name="theme-color" content="#1d5f8a" />
-  <link rel="manifest" href="manifest.json" />
-  <style>
-    :root {
-      --bg-app: #eef3f7;
-      --header-bg: #1d5f8a;
-      --header-fg: #ffffff;
-      --surface: #ffffff;
-      --surface-muted: #e3ebf2;
-      --primary: #1d5f8a;
-      --primary-hover: #164b6e;
-      --primary-fg: #ffffff;
-      --text: #1c2733;
-      --muted: #5c6c7c;
-      --border: #c5d3df;
-      --danger: #b42318;
-      --radius-sm: 10px;
-      --radius-md: 14px;
-      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg-app);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 14px;
-      line-height: 1.35;
-    }
-
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 50px;
-      padding: 0 12px;
-      background: var(--header-bg);
-      color: var(--header-fg);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
-    }
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .icon-btn-header {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      border: 0;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
-      font-size: 18px;
-      cursor: pointer;
-    }
-
-    .app-title {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-    }
-
-    .version-badge {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
-    }
-
-    .app-main {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 10px 10px 18px;
-    }
-
-    /* Kompakte Select-Zeilen */
-    .toolbar-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    .toolbar-grid--2 {
-      grid-template-columns: 92px minmax(0, 1fr);
-      margin-top: 6px;
-    }
-
-    select {
-      width: 100%;
-      min-height: 36px;
-      padding: 6px 26px 6px 10px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      background-color: var(--surface);
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235c6c7c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 8px center;
-      appearance: none;
-      color: var(--text);
-      font-size: 13.5px;
-      font-weight: 500;
-      box-shadow: var(--shadow-sm);
-      outline: none;
-    }
-
-    select:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(29, 95, 138, 0.16);
-    }
-
-    /* Textarea + Zähler + Icons in einem Block */
-    .composer {
-      margin-top: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-sm);
-      overflow: hidden;
-    }
-
-    .composer:focus-within {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(29, 95, 138, 0.12);
-    }
-
-    .composer textarea {
-      display: block;
-      width: 100%;
-      min-height: 148px;
-      max-height: 280px;
-      padding: 10px 12px;
-      border: 0;
-      outline: none;
-      resize: vertical;
-      font-family: inherit;
-      font-size: 15px;
-      line-height: 1.4;
-      color: var(--text);
-      background: transparent;
-    }
-
-    .composer textarea::placeholder {
-      color: #8a99a8;
-    }
-
-    .composer-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 5px 8px;
-      background: #f7fafc;
-      border-top: 1px solid #e6edf3;
-    }
-
-    .tool-icons {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .tool-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 32px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface);
-      color: #2b3a4a;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .tool-btn:active {
-      background: var(--surface-muted);
-    }
-
-    .tool-btn--danger {
-      color: var(--danger);
-    }
-
-    .char-counter {
-      font-size: 12px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    /* Aufklappbare Zusatzinfo */
-    details.extra-info {
-      margin-top: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      box-shadow: var(--shadow-sm);
-    }
-
-    details.extra-info summary {
-      list-style: none;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 10px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--muted);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    details.extra-info summary::-webkit-details-marker {
-      display: none;
-    }
-
-    details.extra-info summary::before {
-      content: "▸";
-      font-size: 12px;
-      transition: transform 0.15s ease;
-    }
-
-    details.extra-info[open] summary::before {
-      transform: rotate(90deg);
-    }
-
-    .extra-info-body {
-      padding: 0 10px 10px;
-    }
-
-    .extra-info-body input {
-      width: 100%;
-      min-height: 34px;
-      padding: 6px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 13.5px;
-      outline: none;
-    }
-
-    .extra-info-body input:focus {
-      border-color: var(--primary);
-    }
-
-    /* 2x2 Aktions-Grid */
-    .actions-2x2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 40px;
-      padding: 8px 12px;
-      border: 1px solid transparent;
-      border-radius: var(--radius-sm);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      transition: background 0.12s ease, transform 0.05s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.985);
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: var(--primary-fg);
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border-color: var(--border);
-    }
-
-    .btn-ghost-danger {
-      background: var(--surface-muted);
-      color: #465566;
-      border-color: var(--border);
-      font-weight: 500;
-    }
-
-    /* Kompakte untere Reihe */
-    .bottom-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .bottom-row .btn-secondary {
-      flex: 1;
-      justify-content: flex-start;
-    }
-
-    .bottom-row .btn-ghost-danger {
-      flex: 0 0 auto;
-      padding: 8px 12px;
-    }
-
-    /* Antwort-Panel (optional aufgeklappt) */
-    .reply-box {
-      display: none;
-      margin-top: 8px;
-      padding: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-    }
-
-    .reply-box.is-open {
-      display: block;
-    }
-
-    .reply-box textarea {
-      width: 100%;
-      min-height: 70px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 13.5px;
-      resize: vertical;
-    }
-
-    /* Ergebnisbereich */
-    .status-bar {
-      margin-top: 8px;
-      font-size: 12.5px;
-      color: var(--muted);
-      min-height: 16px;
-    }
-  </style>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <meta name="theme-color" content="#14506b">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="app-header">
-    <div class="header-left">
-      <button type="button" class="icon-btn-header" id="menuBtn" aria-label="Menü">☰</button>
-      <span class="app-title">Satzhilfe</span>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <button id="menu" class="icon-btn" aria-label="Menü">☰</button>
+      <div class="brand">
+        <span class="brand-mark">S</span>
+        <div>
+          <strong>Satzhilfe</strong>
+          <small>V020 · Kompakt</small>
+        </div>
+      </div>
     </div>
-    <span class="version-badge">V020</span>
+    <div class="header-actions">
+      <select id="modeSelect" aria-label="Modus">
+        <option value="satzhilfe" selected>Satzhilfe</option>
+        <option value="wortpilot">WortPilot</option>
+      </select>
+    </div>
   </header>
 
-  <main class="app-main">
-    <!-- Zeile 1: Kontext | Tonfall | Varianten -->
-    <div class="toolbar-grid">
-      <select id="contextSelect" aria-label="Kontext">
-        <option value="privat">Privat</option>
-        <option value="beruf">Beruf</option>
-        <option value="kunde">Kunde</option>
-      </select>
+  <nav id="nav" class="drawer" hidden>
+    <div class="card">
+      <b>Einstellungen</b>
+      <label>App-Sprache
+        <select id="ui">
+          <option value="de">Deutsch</option>
+          <option value="hr">Hrvatski</option>
+          <option value="sr">Srpski</option>
+          <option value="bs">Bosanski</option>
+          <option value="sl">Slovenščina</option>
+          <option value="sq">Shqip</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+          <option value="it">Italiano</option>
+          <option value="tr">Türkçe</option>
+        </select>
+      </label>
+      <label>Schriftgröße
+        <select id="size">
+          <option value="15px">Klein</option>
+          <option value="17px" selected>Normal</option>
+          <option value="20px">Groß</option>
+        </select>
+      </label>
+      <label>Worker-Proxy (optional, wie WortPilot)
+        <input id="workerUrl" type="url" placeholder="https://DEIN-WORKER.workers.dev/api/generate">
+      </label>
+      <div id="keybox" hidden>
+        <label>Gemini-API-Schlüssel<input id="key" type="text" autocomplete="off"></label>
+        <label>KI-Modell<input id="model"></label>
+      </div>
+      <div id="pwbox" hidden>
+        <label>Admin-Passwort<input id="pw" type="password" autocomplete="off"></label>
+        <label id="pw2box">Passwort wiederholen<input id="pw2" type="password" autocomplete="off"></label>
+        <div class="row"><button id="pwok" type="button">OK</button></div>
+      </div>
+      <div class="row"><button id="lock" type="button">Schlüssel ein-/ausblenden 🔑</button></div>
+    </div>
 
-      <select id="toneSelect" aria-label="Tonfall">
-        <option value="freundlich">freundlich</option>
-        <option value="kurz">kurz</option>
-        <option value="hoeflich">höflich</option>
-        <option value="sachlich">sachlich</option>
-        <option value="locker">locker</option>
-        <option value="direkt">direkt</option>
-      </select>
+    <div class="card">
+      <label>Meine Kärntner Sätze (einer pro Zeile)
+        <textarea id="ex" rows="5"></textarea>
+      </label>
+    </div>
 
-      <select id="variantsSelect" aria-label="Varianten">
-        <option value="1">1 Var.</option>
-        <option value="2">2 Var.</option>
+    <div class="card">
+      <b>Gespeicherte Sätze</b>
+      <div id="saved"></div>
+    </div>
+
+    <div class="card">
+      <b>Verlauf</b>
+      <div id="hist"></div>
+      <button id="clearHist" type="button">Verlauf löschen</button>
+    </div>
+  </nav>
+
+  <main class="app-shell">
+    <div class="row compact-row">
+      <select id="occ" aria-label="Anlass">
+        <option>Arbeit</option>
+        <option>Facebook</option>
+        <option>TikTok</option>
+        <option>Privat</option>
+      </select>
+      <select id="style" aria-label="Stil">
+        <option>freundlich</option>
+        <option>kurz</option>
+        <option>höflich</option>
+        <option>einfach</option>
+        <option selected>professionell</option>
+        <option>präzise</option>
+        <option>ausführlich</option>
+      </select>
+      <select id="num" aria-label="Varianten">
         <option value="3" selected>3 Varianten</option>
+        <option value="1">1 Variante</option>
       </select>
     </div>
 
-    <!-- Zeile 2: Anrede | Stil/Dialekt -->
-    <div class="toolbar-grid toolbar-grid--2">
-      <select id="addressSelect" aria-label="Anrede">
-        <option value="du" selected>du</option>
-        <option value="sie">Sie</option>
-        <option value="ihr">ihr</option>
+    <div class="row compact-row row-2">
+      <select id="adr" aria-label="Anrede">
+        <option value="">Anrede wie im Text</option>
+        <option>du</option>
+        <option>Sie</option>
       </select>
-
-      <select id="dialectSelect" aria-label="Stil oder Dialekt">
-        <option value="hochdeutsch">Hochdeutsch</option>
-        <option value="oesterreichisch">Österreichisch</option>
-        <option value="kaerntnerisch" selected>leicht Kärntnerisch</option>
+      <select id="dia" aria-label="Sprache">
+        <option value="">Hochdeutsch</option>
+        <option value="k">leicht Kärntnerisch</option>
       </select>
     </div>
 
-    <!-- Textarea + Fußzeile mit Icons & Zähler -->
-    <section class="composer" aria-label="Eingabetext">
-      <textarea id="inputText" maxlength="5000" placeholder="Mein Text"></textarea>
+    <section class="composer">
+      <textarea id="text" rows="5" maxlength="5000" placeholder="Mein Text"></textarea>
       <div class="composer-footer">
-        <div class="tool-icons">
-          <button type="button" class="tool-btn" id="micBtn" title="Spracheingabe" aria-label="Spracheingabe">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
-          </button>
-          <button type="button" class="tool-btn" id="pasteBtn" title="Einfügen" aria-label="Einfügen">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
-          </button>
-          <button type="button" class="tool-btn" id="undoBtn" title="Rückgängig" aria-label="Rückgängig">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
-          </button>
-          <button type="button" class="tool-btn tool-btn--danger" id="clearTextBtn" title="Text löschen" aria-label="Text löschen">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-          </button>
+        <div class="tools compact-tools">
+          <button id="mic" type="button" title="Sprechen" aria-label="Sprechen">🎤</button>
+          <button id="paste" type="button" title="Einfügen" aria-label="Einfügen">📋</button>
+          <button id="undo" type="button" title="Rückgängig" aria-label="Rückgängig">↩️</button>
+          <button id="del" type="button" title="Löschen" aria-label="Löschen">🗑️</button>
         </div>
-        <span class="char-counter" id="charCounter">0 / 5000 Zeichen</span>
+        <small id="count">0 / 5000 Zeichen</small>
       </div>
     </section>
 
-    <!-- Aufklappbare Zusatzinfo -->
-    <details class="extra-info" id="extraInfoDetails">
+    <details class="slim-details">
       <summary>Zusatzinfo für die KI (freiwillig)</summary>
-      <div class="extra-info-body">
-        <input type="text" id="extraInfoInput" placeholder="z. B. kurz halten, keinen Namen nennen ..." />
+      <textarea id="info" rows="2" placeholder="Worum geht es? Ohne Namen und Gesundheitsdaten."></textarea>
+    </details>
+
+    <div class="action-grid">
+      <button class="big" id="fix" type="button">✏️ Korrigieren</button>
+      <button class="big" id="rew" type="button">✨ Umschreiben</button>
+      <select id="lang" aria-label="Zielsprache">
+        <option>Deutsch</option>
+        <option selected>Englisch</option>
+        <option>Französisch</option>
+        <option>Italienisch</option>
+        <option>Slowenisch</option>
+        <option>Albanisch</option>
+        <option>Kroatisch</option>
+        <option>Bosnisch</option>
+        <option>Serbisch (lateinisch)</option>
+        <option>Türkisch</option>
+      </select>
+      <button class="big" id="trans" type="button">🌐 Übersetzen</button>
+    </div>
+
+    <details class="card slim-card">
+      <summary>💬 Beitrag beantworten</summary>
+      <textarea id="com" rows="3" maxlength="3000" placeholder="Beitrag oder Kommentar hier einfügen"></textarea>
+      <div class="row">
+        <button id="cpaste" type="button">📋 Einfügen</button>
+        <button id="ctrans" type="button">🌐 Kommentar übersetzen</button>
+      </div>
+      <div class="row">
+        <button id="cexp" type="button">💡 Kommentar erklären</button>
+      </div>
+      <textarea id="mine" rows="2" placeholder="Meine Meinung in Stichworten (freiwillig)"></textarea>
+      <div class="row">
+        <select id="kind" aria-label="Art der Antwort">
+          <option>zustimmen</option>
+          <option selected>höflich widersprechen</option>
+          <option>erklären</option>
+          <option>nachfragen</option>
+        </select>
+        <button class="big" id="ans" type="button">💬 Antworten</button>
       </div>
     </details>
 
-    <!-- 2x2 Hauptaktionen -->
-    <div class="actions-2x2">
-      <button type="button" class="btn btn-primary" id="fixBtn">Korrigieren</button>
-      <button type="button" class="btn btn-primary" id="rewriteBtn">Umschreiben</button>
-
-      <select id="langSelect" aria-label="Zielsprache">
-        <option value="Englisch" selected>Englisch</option>
-        <option value="Albanisch">Albanisch</option>
-        <option value="Italienisch">Italienisch</option>
-        <option value="Kroatisch">Kroatisch</option>
-        <option value="Deutsch">Deutsch</option>
-      </select>
-      <button type="button" class="btn btn-primary" id="translateBtn">Übersetzen</button>
+    <div class="row bottom-actions">
+      <button id="clear" type="button">🧹 Alles leeren</button>
     </div>
 
-    <!-- Kompakte Fußzeile -->
-    <div class="bottom-row">
-      <button type="button" class="btn btn-secondary" id="toggleReplyBtn">▸ Beitrag beantworten</button>
-      <button type="button" class="btn btn-ghost-danger" id="resetAllBtn">Alles leeren</button>
-    </div>
-
-    <div class="reply-box" id="replyBox">
-      <textarea id="replySourceText" placeholder="Beitrag oder Nachricht hier einfügen, auf die du antworten möchtest ..."></textarea>
-    </div>
-
-    <div class="status-bar" id="statusBar" aria-live="polite"></div>
+    <p id="msg" role="status"></p>
+    <div id="out"></div>
   </main>
 
   <script src="app.js"></script>
