@@ -34,13 +34,13 @@ textarea,input{background:rgba(10,20,28,.85)}.big{background:linear-gradient(135
 @media(prefers-reduced-motion:reduce){button:active{transform:none}#out .card,#nav{transition:opacity 200ms ease}#msg.busy{animation:none}
 @starting-style{#out .card,#nav{transform:none}}}
 </style></head><body>
-<header><button id="menu" aria-label="Menü">☰</button><h1>Satzhilfe</h1><small>V017</small></header>
+<header><button id="menu" aria-label="Menü">☰</button><h1>Satzhilfe</h1><small>V018</small></header>
 <nav id="nav" hidden>
 <div class="card"><b>Einstellungen</b>
 <label>App-Sprache<select id="ui"><option value="de">Deutsch</option><option value="hr">Hrvatski</option><option value="sr">Srpski</option><option value="sl">Slovenščina</option><option value="sq">Shqip</option><option value="en">English</option><option value="fr">Français</option><option value="it">Italiano</option><option value="tr">Türkçe</option></select></label>
-<label>KI-Modell<input id="model"></label>
 <label>Schriftgröße<select id="size"><option value="15px">Klein</option><option value="17px">Normal</option><option value="20px">Groß</option></select></label>
-<div id="keybox" hidden><label>Gemini-API-Schlüssel<input id="key" type="text" autocomplete="off"></label></div>
+<div id="keybox" hidden><label>Gemini-API-Schlüssel<input id="key" type="text" autocomplete="off"></label>
+<label>KI-Modell<input id="model"></label></div>
 <div id="pwbox" hidden><label>Admin-Passwort<input id="pw" type="password" autocomplete="off"></label>
 <label id="pw2box">Passwort wiederholen<input id="pw2" type="password" autocomplete="off"></label>
 <div class="row"><button id="pwok">OK</button></div></div>
@@ -61,11 +61,12 @@ textarea,input{background:rgba(10,20,28,.85)}.big{background:linear-gradient(135
 <details><summary>Zusatzinfo für die KI (freiwillig)</summary><textarea id="info" rows="2" placeholder="Worum geht es? Ohne Namen und Gesundheitsdaten."></textarea></details>
 <div class="row"><button class="big" id="fix">✏️ Korrigieren</button><button class="big" id="rew">✨ Umschreiben</button></div>
 <div class="row"><select id="lang" aria-label="Zielsprache"><option>Deutsch</option><option>Englisch</option><option>Französisch</option><option>Italienisch</option><option>Slowenisch</option><option>Albanisch</option><option>Kroatisch</option><option>Serbisch (lateinisch)</option><option>Türkisch</option></select><button class="big" id="trans">🌐 Übersetzen</button></div>
-<details class="card"><summary>💬 Auf Kommentar antworten</summary>
-<textarea id="com" rows="3" maxlength="3000" placeholder="Fremder Kommentar oder Post"></textarea>
+<details class="card" open><summary>💬 Beitrag beantworten</summary>
+<textarea id="com" rows="3" maxlength="3000" placeholder="Beitrag oder Kommentar hier einfügen"></textarea>
 <div class="row"><button id="cpaste">📋 Einfügen</button><button id="ctrans">🌐 Kommentar übersetzen</button></div>
 <textarea id="mine" rows="2" placeholder="Meine Meinung in Stichworten (freiwillig)"></textarea>
 <div class="row"><select id="kind" aria-label="Art der Antwort"><option>zustimmen</option><option selected>höflich widersprechen</option><option>erklären</option><option>nachfragen</option></select><button class="big" id="ans">💬 Antworten</button></div></details>
+<div class="row"><button id="clear">🧹 Alles leeren</button></div>
 <p id="msg" role="status"></p><div id="out"></div>
 </main>
 <script src="app.js"></script></body></html>

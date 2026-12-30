@@ -182,6 +182,7 @@ $('menu').onclick=()=>$('nav').hidden=!$('nav').hidden;
 $('clearHist').onclick=()=>{put('hist',[]);history_()};
 $('text').oninput=count;
 $('ans').onclick=()=>run('ans');$('trans').onclick=()=>run('trans');$('fix').onclick=()=>run('fix');$('rew').onclick=()=>run('rew');
+$('clear').onclick=()=>{setText('');$('info').value=$('com').value=$('mine').value='';$('out').replaceChildren();msg('')};
 $('del').onclick=()=>{setText('');$('out').replaceChildren();msg('')};
 $('undo').onclick=()=>{if(undo.length){$('text').value=undo.pop();count()}};
 $('paste').onclick=async()=>{try{setText($('text').value+await navigator.clipboard.readText())}catch{msg('Bitte lange ins Textfeld drücken und Einfügen wählen.')}};
