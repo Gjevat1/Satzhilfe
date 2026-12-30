@@ -1,192 +1,74 @@
-<!doctype html>
-<html lang="de">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Satzhilfe V020</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon-192.png">
-  <meta name="theme-color" content="#14506b">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header class="topbar">
-    <div class="brand-wrap">
-      <button id="menu" class="icon-btn" aria-label="Menü">☰</button>
-      <div class="brand">
-        <span class="brand-mark">S</span>
-        <div>
-          <strong>Satzhilfe</strong>
-          <small>V020 · Kompakt</small>
-        </div>
-      </div>
-    </div>
-    <div class="header-actions">
-      <select id="modeSelect" aria-label="Modus">
-        <option value="satzhilfe" selected>Satzhilfe</option>
-        <option value="wortpilot">WortPilot</option>
-      </select>
-    </div>
-  </header>
-
-  <nav id="nav" class="drawer" hidden>
-    <div class="card">
-      <b>Einstellungen</b>
-      <label>App-Sprache
-        <select id="ui">
-          <option value="de">Deutsch</option>
-          <option value="hr">Hrvatski</option>
-          <option value="sr">Srpski</option>
-          <option value="bs">Bosanski</option>
-          <option value="sl">Slovenščina</option>
-          <option value="sq">Shqip</option>
-          <option value="en">English</option>
-          <option value="fr">Français</option>
-          <option value="it">Italiano</option>
-          <option value="tr">Türkçe</option>
-        </select>
-      </label>
-      <label>Schriftgröße
-        <select id="size">
-          <option value="15px">Klein</option>
-          <option value="17px" selected>Normal</option>
-          <option value="20px">Groß</option>
-        </select>
-      </label>
-      <label>Worker-Proxy (optional, wie WortPilot)
-        <input id="workerUrl" type="url" placeholder="https://DEIN-WORKER.workers.dev/api/generate">
-      </label>
-      <div id="keybox" hidden>
-        <label>Gemini-API-Schlüssel<input id="key" type="text" autocomplete="off"></label>
-        <label>KI-Modell<input id="model"></label>
-      </div>
-      <div id="pwbox" hidden>
-        <label>Admin-Passwort<input id="pw" type="password" autocomplete="off"></label>
-        <label id="pw2box">Passwort wiederholen<input id="pw2" type="password" autocomplete="off"></label>
-        <div class="row"><button id="pwok" type="button">OK</button></div>
-      </div>
-      <div class="row"><button id="lock" type="button">Schlüssel ein-/ausblenden 🔑</button></div>
-    </div>
-
-    <div class="card">
-      <label>Meine Kärntner Sätze (einer pro Zeile)
-        <textarea id="ex" rows="5"></textarea>
-      </label>
-    </div>
-
-    <div class="card">
-      <b>Gespeicherte Sätze</b>
-      <div id="saved"></div>
-    </div>
-
-    <div class="card">
-      <b>Verlauf</b>
-      <div id="hist"></div>
-      <button id="clearHist" type="button">Verlauf löschen</button>
-    </div>
-  </nav>
-
-  <main class="app-shell">
-    <div class="row compact-row">
-      <select id="occ" aria-label="Anlass">
-        <option>Arbeit</option>
-        <option>Facebook</option>
-        <option>TikTok</option>
-        <option>Privat</option>
-      </select>
-      <select id="style" aria-label="Stil">
-        <option>freundlich</option>
-        <option>kurz</option>
-        <option>höflich</option>
-        <option>einfach</option>
-        <option selected>professionell</option>
-        <option>präzise</option>
-        <option>ausführlich</option>
-      </select>
-      <select id="num" aria-label="Varianten">
-        <option value="3" selected>3 Varianten</option>
-        <option value="1">1 Variante</option>
-      </select>
-    </div>
-
-    <div class="row compact-row row-2">
-      <select id="adr" aria-label="Anrede">
-        <option value="">Anrede wie im Text</option>
-        <option>du</option>
-        <option>Sie</option>
-      </select>
-      <select id="dia" aria-label="Sprache">
-        <option value="">Hochdeutsch</option>
-        <option value="k">leicht Kärntnerisch</option>
-      </select>
-    </div>
-
-    <section class="composer">
-      <textarea id="text" rows="5" maxlength="5000" placeholder="Mein Text"></textarea>
-      <div class="composer-footer">
-        <div class="tools compact-tools">
-          <button id="mic" type="button" title="Sprechen" aria-label="Sprechen">🎤</button>
-          <button id="paste" type="button" title="Einfügen" aria-label="Einfügen">📋</button>
-          <button id="undo" type="button" title="Rückgängig" aria-label="Rückgängig">↩️</button>
-          <button id="del" type="button" title="Löschen" aria-label="Löschen">🗑️</button>
-        </div>
-        <small id="count">0 / 5000 Zeichen</small>
-      </div>
-    </section>
-
-    <details class="slim-details">
-      <summary>Zusatzinfo für die KI (freiwillig)</summary>
-      <textarea id="info" rows="2" placeholder="Worum geht es? Ohne Namen und Gesundheitsdaten."></textarea>
-    </details>
-
-    <div class="action-grid">
-      <button class="big" id="fix" type="button">✏️ Korrigieren</button>
-      <button class="big" id="rew" type="button">✨ Umschreiben</button>
-      <select id="lang" aria-label="Zielsprache">
-        <option>Deutsch</option>
-        <option selected>Englisch</option>
-        <option>Französisch</option>
-        <option>Italienisch</option>
-        <option>Slowenisch</option>
-        <option>Albanisch</option>
-        <option>Kroatisch</option>
-        <option>Bosnisch</option>
-        <option>Serbisch (lateinisch)</option>
-        <option>Türkisch</option>
-      </select>
-      <button class="big" id="trans" type="button">🌐 Übersetzen</button>
-    </div>
-
-    <details class="card slim-card">
-      <summary>💬 Beitrag beantworten</summary>
-      <textarea id="com" rows="3" maxlength="3000" placeholder="Beitrag oder Kommentar hier einfügen"></textarea>
-      <div class="row">
-        <button id="cpaste" type="button">📋 Einfügen</button>
-        <button id="ctrans" type="button">🌐 Kommentar übersetzen</button>
-      </div>
-      <div class="row">
-        <button id="cexp" type="button">💡 Kommentar erklären</button>
-      </div>
-      <textarea id="mine" rows="2" placeholder="Meine Meinung in Stichworten (freiwillig)"></textarea>
-      <div class="row">
-        <select id="kind" aria-label="Art der Antwort">
-          <option>zustimmen</option>
-          <option selected>höflich widersprechen</option>
-          <option>erklären</option>
-          <option>nachfragen</option>
-        </select>
-        <button class="big" id="ans" type="button">💬 Antworten</button>
-      </div>
-    </details>
-
-    <div class="row bottom-actions">
-      <button id="clear" type="button">🧹 Alles leeren</button>
-    </div>
-
-    <p id="msg" role="status"></p>
-    <div id="out"></div>
-  </main>
-
-  <script src="app.js"></script>
-</body>
-</html>
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Satzhilfe</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#14506b">
+<style>
+:root{--bg:#eef3f5;--f:#fff;--t:#14222b;--a:#14506b;--l:#b8c8d0;--s:17px}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a20;--f:#182830;--t:#e8f0f3;--a:#3d8fb3;--l:#35505d;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:var(--s)/1.5 system-ui,sans-serif}
+header{background:var(--a);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 14px}header h1{font-size:1.2em;margin:0}header small{margin-left:auto}
+main,nav{max-width:640px;margin:auto;padding:14px}
+button,select,textarea,input{font:inherit;color:var(--t);background:var(--f);border:1px solid var(--l);border-radius:8px;padding:9px}
+textarea,input,select{width:100%}
+header button{background:none;border:0;color:#fff;font-size:1.5em;padding:0 6px}
+.row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1}
+.big{background:var(--a);color:#fff;border:0;font-weight:600;padding:13px}
+.card{background:var(--f);border:1px solid var(--l);border-radius:10px;padding:12px;margin:10px 0}.card p{margin:0 0 8px;white-space:pre-wrap}
+label{display:block;margin-top:8px}button:disabled{opacity:.5}
+body{background:linear-gradient(150deg,#bfe0ff,#c8f3ee 55%,#e4d9ff) fixed;min-height:100vh}
+header{background:rgba(20,80,107,.75);backdrop-filter:blur(10px)}
+.card,button,select{background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(20,60,90,.14);backdrop-filter:blur(10px)}
+textarea,input{background:rgba(255,255,255,.88)}
+button,select{border-radius:999px}textarea,input,.card{border-radius:18px}
+button{transition:transform 160ms cubic-bezier(.23,1,.32,1)}button:active{transform:scale(.97)}
+#out .card,#nav{transition:opacity 200ms cubic-bezier(.23,1,.32,1),transform 200ms cubic-bezier(.23,1,.32,1)}
+@starting-style{#out .card{opacity:0;transform:translateY(8px)}#nav{opacity:0;transform:translateY(-4px)}}
+#msg.busy{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
+.big{background:linear-gradient(135deg,#1d6f95,#0f4a68);color:#fff}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:8px 0}
+.tools button{width:48px;height:48px;padding:0;font-size:1.3em}
+.card>p{margin:0 0 8px}option{background:#fff;color:#14222b}
+#msg{position:sticky;bottom:8px;text-align:center}
+@media(prefers-color-scheme:dark){body{background:linear-gradient(150deg,#0b2233,#0f2f33 55%,#211c3a) fixed}
+.card,button,select{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2)}
+textarea,input{background:rgba(10,20,28,.85)}.big{background:linear-gradient(135deg,#2b86ac,#17607f)}option{background:#182830;color:#e8f0f3}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}#out .card,#nav{transition:opacity 200ms ease}#msg.busy{animation:none}
+@starting-style{#out .card,#nav{transform:none}}}
+</style></head><body>
+<header><button id="menu" aria-label="Menü">☰</button><h1>Satzhilfe</h1><small>V019</small></header>
+<nav id="nav" hidden>
+<div class="card"><b>Einstellungen</b>
+<label>App-Sprache<select id="ui"><option value="de">Deutsch</option><option value="hr">Hrvatski</option><option value="sr">Srpski</option><option value="bs">Bosanski</option><option value="sl">Slovenščina</option><option value="sq">Shqip</option><option value="en">English</option><option value="fr">Français</option><option value="it">Italiano</option><option value="tr">Türkçe</option></select></label>
+<label>Schriftgröße<select id="size"><option value="15px">Klein</option><option value="17px">Normal</option><option value="20px">Groß</option></select></label>
+<div id="keybox" hidden><label>Gemini-API-Schlüssel<input id="key" type="text" autocomplete="off"></label>
+<label>KI-Modell<input id="model"></label></div>
+<div id="pwbox" hidden><label>Admin-Passwort<input id="pw" type="password" autocomplete="off"></label>
+<label id="pw2box">Passwort wiederholen<input id="pw2" type="password" autocomplete="off"></label>
+<div class="row"><button id="pwok">OK</button></div></div>
+<div class="row"><button id="lock">Schlüssel ein-/ausblenden 🔑</button></div>
+</div>
+<div class="card"><label>Meine Kärntner Sätze (einer pro Zeile)<textarea id="ex" rows="6"></textarea></label></div>
+<div class="card"><b>Gespeicherte Sätze</b><div id="saved"></div></div>
+<div class="card"><b>Verlauf</b><div id="hist"></div><button id="clearHist">Verlauf löschen</button></div>
+</nav>
+<main>
+<div class="row"><select id="occ" aria-label="Anlass"><option>Arbeit</option><option>Facebook</option><option>TikTok</option><option>Privat</option></select>
+<select id="style" aria-label="Stil"><option>freundlich</option><option>höflich</option><option>einfach</option><option selected>professionell</option><option>präzise</option><option>ausführlich</option></select>
+<select id="num" aria-label="Varianten"><option value="3">3 Varianten</option><option value="1">1 Variante</option></select></div>
+<div class="row"><select id="adr" aria-label="Anrede"><option value="">Anrede wie im Text</option><option>du</option><option>Sie</option></select>
+<select id="dia" aria-label="Sprache"><option value="">Hochdeutsch</option><option value="k">leicht Kärntnerisch</option></select></div>
+<textarea id="text" rows="7" maxlength="5000" placeholder="Mein Text"></textarea>
+<small id="count">0 / 5000 Zeichen</small>
+<div class="tools"><button id="mic" title="Sprechen" aria-label="Sprechen">🎤</button><button id="paste" title="Einfügen" aria-label="Einfügen">📋</button><button id="undo" title="Rückgängig" aria-label="Rückgängig">↩️</button><button id="del" title="Löschen" aria-label="Löschen">🗑️</button></div>
+<details><summary>Zusatzinfo für die KI (freiwillig)</summary><textarea id="info" rows="2" placeholder="Worum geht es? Ohne Namen und Gesundheitsdaten."></textarea></details>
+<div class="row"><button class="big" id="fix">✏️ Korrigieren</button><button class="big" id="rew">✨ Umschreiben</button></div>
+<div class="row"><select id="lang" aria-label="Zielsprache"><option>Deutsch</option><option>Englisch</option><option>Französisch</option><option>Italienisch</option><option>Slowenisch</option><option>Albanisch</option><option>Kroatisch</option><option>Bosnisch</option><option>Serbisch (lateinisch)</option><option>Türkisch</option></select><button class="big" id="trans">🌐 Übersetzen</button></div>
+<details class="card" open><summary>💬 Beitrag beantworten</summary>
+<textarea id="com" rows="3" maxlength="3000" placeholder="Beitrag oder Kommentar hier einfügen"></textarea>
+<div class="row"><button id="cpaste">📋 Einfügen</button><button id="ctrans">🌐 Kommentar übersetzen</button></div>
+<div class="row"><button id="cexp">💡 Kommentar erklären</button></div>
+<textarea id="mine" rows="2" placeholder="Meine Meinung in Stichworten (freiwillig)"></textarea>
+<div class="row"><select id="kind" aria-label="Art der Antwort"><option>zustimmen</option><option selected>höflich widersprechen</option><option>erklären</option><option>nachfragen</option></select><button class="big" id="ans">💬 Antworten</button></div></details>
+<div class="row"><button id="clear">🧹 Alles leeren</button></div>
+<p id="msg" role="status"></p><div id="out"></div>
+</main>
+<script src="app.js"></script></body></html>
